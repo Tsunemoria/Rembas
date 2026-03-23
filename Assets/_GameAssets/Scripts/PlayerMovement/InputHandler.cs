@@ -9,6 +9,7 @@ public class InputHandler : MonoBehaviour
     private PlayerInput controls;
     public Vector2 MoveInput { get; private set; }
     public Vector2 MousePosition { get; private set; }
+    public bool FireInput { get; private set; }
 
     private void Awake()
     {
@@ -33,5 +34,6 @@ public class InputHandler : MonoBehaviour
     {
         MoveInput = controls.Player.Move.ReadValue<Vector2>();
         MousePosition = Mouse.current.position.ReadValue();
+        FireInput = controls.Player.Fire.IsPressed();
     }
 }
