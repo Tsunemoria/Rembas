@@ -146,4 +146,18 @@ public class SpawnManager : MonoBehaviour
         enemiesPerWave += extraEnemiesPerWave; 
         StartWave();
     }
+
+    // Bu metod Unity editöründe sahneye özel çizimler yapmamızı sağlar
+    private void OnDrawGizmos()
+    {
+        // Oyuncu atanmışsa (NullReference hatası almamak için) çizimi yap
+        if (player != null)
+        {
+            // Çizgi rengini mavi yap
+            Gizmos.color = Color.blue;
+            
+            // Oyuncunun merkezinden 'spawnRadius' yarıçapında boş bir çember çiz
+            Gizmos.DrawWireSphere(player.position, spawnRadius);
+        }
+    }
 }

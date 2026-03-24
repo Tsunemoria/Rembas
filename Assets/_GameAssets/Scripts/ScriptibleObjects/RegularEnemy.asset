@@ -15,6 +15,7 @@ MonoBehaviour:
   enemyName: RegularEnemy
   enemyPrefab: {fileID: 1181803038727022261, guid: a9e03253ad7d747cd81637b862ec0fe3, type: 3}
   maxHealth: 50
-  moveSpeed: 5
+  moveSpeed: 4
   damage: 10
   damageDelay: 1
+  scoreReward: 30

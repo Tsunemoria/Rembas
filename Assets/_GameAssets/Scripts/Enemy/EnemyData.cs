@@ -10,5 +10,6 @@ public class EnemyData : ScriptableObject
     
     [Header("Hasar Ayarları")]
     public float damage = 10f;
-    public float damageDelay = 1f; // Düşman dokunduğu sürece kaç saniyede bir hasar vuracak?
+    public float damageDelay = 1f;
+    public int scoreReward = 10;
 }

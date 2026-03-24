@@ -15,6 +15,7 @@ MonoBehaviour:
   enemyName: TankEnemy
   enemyPrefab: {fileID: 7140599236558365034, guid: adbe5c05bf71c4d8bac61c814d93da47, type: 3}
   maxHealth: 100
-  moveSpeed: 3
+  moveSpeed: 2
   damage: 10
   damageDelay: 1
+  scoreReward: 50

@@ -61,4 +61,13 @@ public class Enemy : MonoBehaviour
             spawnManager.EnemyDied();
         }
     }
+
+    // Düşman öldüğünde bu metod çalışacak ve skoru yollayacak
+    public void GrantScore()
+    {
+        if (ScoreManager.instance != null)
+        {
+            ScoreManager.instance.AddScore(enemyData.scoreReward);
+        }
+    }
 }
