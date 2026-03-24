@@ -2,24 +2,14 @@ using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
-    [Header("Hareket Özellikleri")]
-    [SerializeField] private float moveSpeed = 3f;
-    [SerializeField] private float detectionRange = 10f; 
-
-    [Header("Saldırı Ayarları")]
-    [SerializeField] private float damageAmount = 10f;
-    [SerializeField] private float damageInterval = 1f; 
-    private float nextDamageTime = 0f; 
+    [Header("Veri Kaynağı")]
+    public EnemyData enemyData;
 
     private Transform player;
-    private Rigidbody2D rb;
-    private bool isPlayerDetected = false; 
+    private float nextDamageTime;
 
     void Start()
     {
-        rb = GetComponent<Rigidbody2D>();
-        
-        // "Player" tag'ine sahip objeyi bul
         GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
         if (playerObj != null)
         {
@@ -29,66 +19,46 @@ public class Enemy : MonoBehaviour
 
     void Update()
     {
-        // Eğer oyuncu yoksa (öldüyse) işlem yapma
-        if (player == null) 
+        if (player != null)
         {
-            rb.linearVelocity = Vector2.zero; // Dur
-            return;
-        }
-
-        // Oyuncu henüz fark edilmediyse mesafeyi kontrol et
-        if (!isPlayerDetected)
-        {
-            float distanceToPlayer = Vector2.Distance(transform.position, player.position);
-
-            if (distanceToPlayer <= detectionRange)
-            {
-                isPlayerDetected = true; 
-            }
-        }
-        
-        // Fark edildiyse kovalamaya başla
-        if (isPlayerDetected)
-        {
-            FollowPlayer();
+            MoveTowardsPlayer();
         }
     }
 
-    void FollowPlayer()
+    private void MoveTowardsPlayer()
     {
-        // Oyuncuya doğru yön vektörü al
         Vector2 direction = (player.position - transform.position).normalized;
-        
-        // Hareket ettir
-        rb.linearVelocity = direction * moveSpeed; 
-
-        // Oyuncuya doğru bakmasını sağla
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg - 90f;
-        rb.rotation = angle;
+        transform.Translate(direction * enemyData.moveSpeed * Time.deltaTime);
     }
 
-    // --- EKSİK OLAN HASAR VERME KISMI BURASI ---
     private void OnCollisionStay2D(Collision2D collision)
     {
-        // Çarptığım şey Player mı ve hasar verme vaktim geldi mi?
-        if (collision.gameObject.CompareTag("Player") && Time.time >= nextDamageTime)
+        if (collision.gameObject.CompareTag("Player"))
         {
-            // Oyuncunun üzerindeki genel Health scriptine ulaş
-            Health playerHealth = collision.gameObject.GetComponent<Health>();
-            
-            if (playerHealth != null)
+            if (Time.time >= nextDamageTime)
             {
-                playerHealth.TakeDamage(damageAmount);
-                // Bir sonraki hasar vaktini belirle
-                nextDamageTime = Time.time + damageInterval;
+                // Senin Health scriptine ulaşıp hasar veriyoruz
+                Health playerHealth = collision.gameObject.GetComponent<Health>();
+                if (playerHealth != null)
+                {
+                    playerHealth.TakeDamage(enemyData.damage);
+                }
+                
+                nextDamageTime = Time.time + enemyData.damageDelay; 
             }
         }
     }
 
-    // Editörde menzili görebilmek için
-    private void OnDrawGizmosSelected()
+    // Obje havuza geri döndüğünde (kapatıldığında) çalışır
+    private void OnDisable()
     {
-        Gizmos.color = Color.red;
-        Gizmos.DrawWireSphere(transform.position, detectionRange);
+        // Dalga (Wave) kontrolü için SpawnManager'a "ben öldüm" diyoruz
+        // Unity'nin yeni versiyonlarına uygun, daha performanslı arama yöntemi:
+        SpawnManager spawnManager = FindAnyObjectByType<SpawnManager>();
+        
+        if (spawnManager != null)
+        {
+            spawnManager.EnemyDied();
+        }
     }
 }

@@ -43,4 +43,10 @@ public void RestartScene()
     SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 }
 
+// Object Pooling için canı sıfırlama fonksiyonu
+    public void ResetHealth()
+    {
+        currentHealth = maxHealth;
+    }
+
 }
