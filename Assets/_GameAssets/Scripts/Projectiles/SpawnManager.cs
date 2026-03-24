@@ -4,14 +4,14 @@ using System.Collections.Generic;
 public class SpawnManager : MonoBehaviour
 {
     [Header("Düşman Tipleri")]
-    // Artık tek bir prefab değil, ScriptableObject'lerimizi buraya liste olarak vereceğiz
     public EnemyData[] enemyTypes; 
 
     [Header("Havuz (Pool) Ayarları")]
-    public int poolSizePerEnemy = 10; // HER BİR düşman tipi için başlangıçta kaç tane üretilsin?
-    
-    // Hangi EnemyData'nın hangi düşman listesine (havuza) sahip olduğunu tutan sözlük
+    public int poolSizePerEnemy = 10; 
     private Dictionary<EnemyData, List<GameObject>> enemyPools;
+
+    // YENİ EKLENEN DEĞİŞKEN: Düşmanları tutacağımız ana klasör
+    private Transform enemiesParentFolder; 
 
     [Header("Spawn Ayarları")]
     public Transform player;
@@ -27,6 +27,10 @@ public class SpawnManager : MonoBehaviour
 
     void Start()
     {
+        // YENİ EKLENEN KOD: Oyun başladığında hiyerarşide "---Enemies---" adında boş bir obje yarat
+        GameObject folderObj = new GameObject("---Enemies---");
+        enemiesParentFolder = folderObj.transform; // Referansını al
+
         InitializePools();
         StartWave();
     }
@@ -45,17 +49,15 @@ public class SpawnManager : MonoBehaviour
     {
         enemyPools = new Dictionary<EnemyData, List<GameObject>>();
 
-        // Inspector'dan verdiğimiz her bir düşman tipi için ayrı bir havuz oluştur
         foreach (EnemyData data in enemyTypes)
         {
             List<GameObject> pool = new List<GameObject>();
             for (int i = 0; i < poolSizePerEnemy; i++)
             {
-                // Düşmanı, kendi SO'sunun içindeki prefab'a bakarak üret
-                GameObject obj = Instantiate(data.enemyPrefab, transform);
-                obj.SetActive(false);
+                // GÜNCELLENEN KOD: transform yerine enemiesParentFolder yazdık
+                GameObject obj = Instantiate(data.enemyPrefab, enemiesParentFolder);
                 
-                // Düşmana hangi veriyi kullanacağını garanti olarak söyleyelim
+                obj.SetActive(false);
                 obj.GetComponent<Enemy>().enemyData = data; 
                 pool.Add(obj);
             }
@@ -65,7 +67,6 @@ public class SpawnManager : MonoBehaviour
 
     GameObject GetEnemyFromPool(EnemyData data)
     {
-        // Seçilen düşman tipinin havuzunu bul
         List<GameObject> pool = enemyPools[data];
 
         foreach (GameObject obj in pool)
@@ -76,8 +77,8 @@ public class SpawnManager : MonoBehaviour
             }
         }
         
-        // Havuzda boşta kalmadıysa yenisini üret ve havuza ekle
-        GameObject newObj = Instantiate(data.enemyPrefab, transform);
+        // GÜNCELLENEN KOD: Havuz yetmezse yeni üretileni de klasörün içine atıyoruz
+        GameObject newObj = Instantiate(data.enemyPrefab, enemiesParentFolder);
         newObj.GetComponent<Enemy>().enemyData = data;
         newObj.SetActive(false);
         pool.Add(newObj);
@@ -97,11 +98,9 @@ public class SpawnManager : MonoBehaviour
 
     void SpawnSingleEnemy()
     {
-        // ÖNEMLİ: Listeden RASTGELE bir düşman tipi seç
         EnemyData randomType = enemyTypes[Random.Range(0, enemyTypes.Length)];
-        
-        // Seçilen tipe ait havuzdan düşman çek
         GameObject enemy = GetEnemyFromPool(randomType);
+        
         if (enemy != null)
         {
             enemy.transform.position = GetRandomSpawnPosition();
@@ -147,16 +146,11 @@ public class SpawnManager : MonoBehaviour
         StartWave();
     }
 
-    // Bu metod Unity editöründe sahneye özel çizimler yapmamızı sağlar
     private void OnDrawGizmos()
     {
-        // Oyuncu atanmışsa (NullReference hatası almamak için) çizimi yap
         if (player != null)
         {
-            // Çizgi rengini mavi yap
             Gizmos.color = Color.blue;
-            
-            // Oyuncunun merkezinden 'spawnRadius' yarıçapında boş bir çember çiz
             Gizmos.DrawWireSphere(player.position, spawnRadius);
         }
     }

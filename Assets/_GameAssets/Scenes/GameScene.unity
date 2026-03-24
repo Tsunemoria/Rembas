@@ -270,10 +270,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: be36de274b6d9479da884903bc850973, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PlayerShooting
-  bulletPrefab: {fileID: 7012020514005963487, guid: f7c6a028027e0474f8aae6720e51c9df, type: 3}
+  weapons:
+  - {fileID: 11400000, guid: c6d250b445b2943fb91d8e1d1e3e945c, type: 2}
+  - {fileID: 11400000, guid: 3b72c9a9050944cf585e70a568b58ed8, type: 2}
   firePoint: {fileID: 1207707591}
-  bulletForce: 20
-  fireRate: 0.2
 --- !u!114 &389858608
 MonoBehaviour:
   m_ObjectHideFlags: 0

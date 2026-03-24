@@ -2,24 +2,34 @@ using UnityEngine;
 
 public class Bullet : MonoBehaviour
 {
-    public float damage = 10f; // Her merminin vereceği hasar
-    public float lifeTime = 3f; // Merminin ömrü
+    private float damage;
+    private float lifeTimer;
 
-    void Start()
+    // Mermi her ateşlendiğinde PlayerShooting tarafından bu metod çağrılacak
+    public void Setup(float weaponDamage, float lifeTime)
     {
-        // Ekran dışına çıkan mermileri temizle
-        Destroy(gameObject, lifeTime);
+        damage = weaponDamage;
+        lifeTimer = lifeTime;
+    }
+
+    void Update()
+    {
+        // Merminin ömrünü Update içinde sayıyoruz (Object Pooling için en güvenli yol)
+        lifeTimer -= Time.deltaTime;
+        if (lifeTimer <= 0)
+        {
+            gameObject.SetActive(false); // Süre dolunca mermiyi havuza geri gönder
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D collision)
-{
-    // Çarptığın şeyde Health script'i var mı?
-    Health health = collision.GetComponent<Health>();
-
-    if (health != null)
     {
-        health.TakeDamage(10f);
-        Destroy(gameObject);
+        Health health = collision.GetComponent<Health>();
+
+        if (health != null)
+        {
+            health.TakeDamage(damage); // Silahın belirlediği hasarı vur
+            gameObject.SetActive(false); // Çarpınca mermiyi kapat (havuza yolla)
+        }
     }
-}
 }

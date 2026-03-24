@@ -1,0 +1,18 @@
+using UnityEngine;
+
+[CreateAssetMenu(fileName = "NewWeaponData", menuName = "Oyun/Weapon Data")]
+public class WeaponData : ScriptableObject
+{
+    public string weaponName;
+    public GameObject bulletPrefab; // Silahın atacağı mermi görseli
+    
+    [Header("Atış Ayarları")]
+    public float fireRate = 0.2f;
+    public float bulletForce = 20f;
+    public float damage = 10f;
+    public float bulletLifeTime = 2f; // Mermi kaç saniye sonra kaybolacak?
+
+    [Header("Pompalı (Shotgun) Ayarları")]
+    public int pelletCount = 1; // Rifle için 1, Shotgun için 3 veya 5 yapabiliriz
+    public float spreadAngle = 0f; // Dağılma açısı (Rifle için 0, Shotgun için örn: 30)
+}

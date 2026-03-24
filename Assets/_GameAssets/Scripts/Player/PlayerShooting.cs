@@ -1,34 +1,119 @@
 using UnityEngine;
+using System.Collections.Generic;
+using UnityEngine.InputSystem;
 
 public class PlayerShooting : MonoBehaviour
 {
-    [Header("Ayarlar")]
-    public GameObject bulletPrefab;     // Mermi görseli/objesi
-    public Transform firePoint;        // Merminin çıkacağı nokta
-    public float bulletForce = 20f;    // Mermi hızı
-    public float fireRate = 0.2f;      // İki mermi arasındaki süre (küçüldükçe hızlanır)
+    [Header("Silah Envanteri")]
+    public WeaponData[] weapons; // Q ve E ile aralarında geçiş yapacağımız silahlar
+    private int currentWeaponIndex = 0;
 
-    private float nextFireTime = 0f;   // Bir sonraki ateş edebilme zamanı
+    [Header("Ateş Ayarları")]
+    public Transform firePoint;
+    private float nextFireTime = 0f;
 
-    void Update()
+    // Mermi Havuzu (Farklı mermi tipleri için Sözlük yapısı)
+    private Dictionary<GameObject, List<GameObject>> bulletPools = new Dictionary<GameObject, List<GameObject>>();
+
+    void Start()
     {
-        // 1. New Input System üzerinden ateş etme tuşuna basılıyor mu?
-        // 2. Şu anki zaman, ateş etme izni verilen zamandan büyük mü?
-        if (InputHandler.Instance.FireInput && Time.time >= nextFireTime)
+        // Envanterdeki her silahın mermisi için başlangıçta havuz oluştur (15'er tane)
+        foreach (WeaponData weapon in weapons)
         {
-            Shoot();
-            // Bir sonraki ateş zamanını belirle
-            nextFireTime = Time.time + fireRate;
+            if (!bulletPools.ContainsKey(weapon.bulletPrefab))
+            {
+                bulletPools[weapon.bulletPrefab] = new List<GameObject>();
+                for (int i = 0; i < 15; i++)
+                {
+                    CreateNewBullet(weapon.bulletPrefab);
+                }
+            }
         }
     }
 
-    void Shoot()
+    void Update()
     {
-        // Mermiyi oluştur
-        GameObject bullet = Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
-        
-        // Merminin Rigidbody'sine ulaş ve onu "ileri" (Y ekseni) doğru fırlat
-        Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
-        rb.AddForce(firePoint.up * bulletForce, ForceMode2D.Impulse);
+        HandleWeaponSwitch();
+
+        // Mevcut seçili silahı al
+        WeaponData currentWeapon = weapons[currentWeaponIndex];
+
+        // Ateş Etme Kontrolü
+        if (InputHandler.Instance.FireInput && Time.time >= nextFireTime)
+        {
+            Shoot(currentWeapon);
+            nextFireTime = Time.time + currentWeapon.fireRate;
+        }
+    }
+
+    private void HandleWeaponSwitch()
+    {
+        // Önceki silaha geç (Q tuşu)
+        if (InputHandler.Instance.PreviousWeaponInput)
+        {
+            currentWeaponIndex--;
+            if (currentWeaponIndex < 0) currentWeaponIndex = weapons.Length - 1;
+            Debug.Log("Silah Değişti: " + weapons[currentWeaponIndex].weaponName);
+        }
+        // Sonraki silaha geç (E tuşu)
+        else if (InputHandler.Instance.NextWeaponInput)
+        {
+            currentWeaponIndex++;
+            if (currentWeaponIndex >= weapons.Length) currentWeaponIndex = 0;
+            Debug.Log("Silah Değişti: " + weapons[currentWeaponIndex].weaponName);
+        }
+    }
+
+    private void Shoot(WeaponData weapon)
+    {
+        // Tekli veya çoklu (pompalı) atış hesaplaması
+        float startAngle = -weapon.spreadAngle / 2f;
+        float angleStep = weapon.pelletCount > 1 ? weapon.spreadAngle / (weapon.pelletCount - 1) : 0f;
+
+        for (int i = 0; i < weapon.pelletCount; i++)
+        {
+            GameObject bullet = GetBulletFromPool(weapon.bulletPrefab);
+            if (bullet != null)
+            {
+                // Merminin çıkış açısını ayarla (Pompalı ise her mermi farklı açıya gider)
+                float currentAngle = startAngle + (angleStep * i);
+                Quaternion rotation = firePoint.rotation * Quaternion.Euler(0, 0, currentAngle);
+
+                bullet.transform.position = firePoint.position;
+                bullet.transform.rotation = rotation;
+                bullet.SetActive(true);
+
+                // Mermiye hasar ve ömür bilgisini gönder
+                bullet.GetComponent<Bullet>().Setup(weapon.damage, weapon.bulletLifeTime);
+
+                // Mermiyi fırlat
+                Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
+                rb.linearVelocity = Vector2.zero; // Havuzdan gelen merminin eski hızını sıfırla
+                rb.AddForce(bullet.transform.up * weapon.bulletForce, ForceMode2D.Impulse);
+            }
+        }
+    }
+
+    // --- Havuz (Pool) Yardımcı Metodları ---
+    private GameObject GetBulletFromPool(GameObject prefab)
+    {
+        List<GameObject> pool = bulletPools[prefab];
+        foreach (GameObject bullet in pool)
+        {
+            if (!bullet.activeInHierarchy)
+            {
+                return bullet;
+            }
+        }
+        // Havuzda kalmadıysa yeni üret
+        return CreateNewBullet(prefab);
+    }
+
+    private GameObject CreateNewBullet(GameObject prefab)
+    {
+        GameObject newBullet = Instantiate(prefab, transform.position, Quaternion.identity);
+        newBullet.SetActive(false);
+        bulletPools[prefab].Add(newBullet);
+        return newBullet;
     }
 }
