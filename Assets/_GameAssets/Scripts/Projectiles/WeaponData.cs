@@ -15,4 +15,8 @@ public class WeaponData : ScriptableObject
     [Header("Pompalı (Shotgun) Ayarları")]
     public int pelletCount = 1; // Rifle için 1, Shotgun için 3 veya 5 yapabiliriz
     public float spreadAngle = 0f; // Dağılma açısı (Rifle için 0, Shotgun için örn: 30)
+    
+    [Header("Görsel Ayarlar")]
+    public Sprite weaponSprite; // YENİ EKLENEN SATIR: Silahın karakterin elindeki görseli
+
 }

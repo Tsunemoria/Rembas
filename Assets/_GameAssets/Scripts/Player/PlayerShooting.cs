@@ -8,6 +8,10 @@ public class PlayerShooting : MonoBehaviour
     public WeaponData[] weapons; // Q ve E ile aralarında geçiş yapacağımız silahlar
     private int currentWeaponIndex = 0;
 
+    [Header("Görsel Referanslar")]
+    // YENİ EKLENEN SATIR: Hiyerarşideki WeaponSprite objesinin kendisi
+    public SpriteRenderer weaponRenderer;
+
     [Header("Ateş Ayarları")]
     public Transform firePoint;
     private float nextFireTime = 0f;
@@ -29,6 +33,8 @@ public class PlayerShooting : MonoBehaviour
                 }
             }
         }
+
+        UpdateWeaponVisual();
     }
 
     void Update()
@@ -54,6 +60,8 @@ public class PlayerShooting : MonoBehaviour
             currentWeaponIndex--;
             if (currentWeaponIndex < 0) currentWeaponIndex = weapons.Length - 1;
             Debug.Log("Silah Değişti: " + weapons[currentWeaponIndex].weaponName);
+
+            UpdateWeaponVisual();
         }
         // Sonraki silaha geç (E tuşu)
         else if (InputHandler.Instance.NextWeaponInput)
@@ -61,6 +69,8 @@ public class PlayerShooting : MonoBehaviour
             currentWeaponIndex++;
             if (currentWeaponIndex >= weapons.Length) currentWeaponIndex = 0;
             Debug.Log("Silah Değişti: " + weapons[currentWeaponIndex].weaponName);
+
+            UpdateWeaponVisual();
         }
     }
 
@@ -89,7 +99,7 @@ public class PlayerShooting : MonoBehaviour
                 // Mermiyi fırlat
                 Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
                 rb.linearVelocity = Vector2.zero; // Havuzdan gelen merminin eski hızını sıfırla
-                rb.AddForce(bullet.transform.up * weapon.bulletForce, ForceMode2D.Impulse);
+                rb.AddForce(bullet.transform.right * weapon.bulletForce, ForceMode2D.Impulse);
             }
         }
     }
@@ -115,5 +125,13 @@ public class PlayerShooting : MonoBehaviour
         newBullet.SetActive(false);
         bulletPools[prefab].Add(newBullet);
         return newBullet;
+    }
+
+    private void UpdateWeaponVisual()
+    {
+        if (weaponRenderer != null)
+        {
+            weaponRenderer.sprite = weapons[currentWeaponIndex].weaponSprite;
+        }
     }
 }
