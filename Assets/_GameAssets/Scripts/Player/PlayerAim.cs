@@ -8,9 +8,6 @@ public class PlayerAim : MonoBehaviour
     public SpriteRenderer weaponRenderer; 
 
     [Header("Derinlik Ayarları")]
-    // Tam yukarı (90 derece) merkezli, silahın arkaya geçeceği yayın genişliği
-    // Örneğin 90 yaparsak, (90-45) ile (90+45) arası yani 45 ile 135 arası arkaya geçer.
-    [Tooltip("Dar bir açı için 90 veya 60 yapmayı dene.")]
     [Range(10, 180)] public float behindArcAngle = 90f; 
 
     private Camera mainCam;
@@ -20,6 +17,28 @@ public class PlayerAim : MonoBehaviour
         mainCam = Camera.main; 
     }
 
+    // YENİ EKLENDİ: Ölüm olayını dinlemeye başla
+    private void OnEnable()
+    {
+        Health.OnPlayerDeath += HandleDeath;
+    }
+
+    // YENİ EKLENDİ: Dinlemeyi bırak
+    private void OnDisable()
+    {
+        Health.OnPlayerDeath -= HandleDeath;
+    }
+
+    // YENİ EKLENDİ: Fişek atıldığında silahı gizle ve scripti kapat
+    private void HandleDeath()
+    {
+        if (weaponRenderer != null)
+        {
+            weaponRenderer.enabled = false; // Silah görselini gizle
+        }
+        this.enabled = false; // Update fonksiyonunun (nişan alma) çalışmasını durdur
+    }
+
     void Update()
     {
         AimTowardsMouse();
@@ -27,6 +46,7 @@ public class PlayerAim : MonoBehaviour
 
     private void AimTowardsMouse()
     {
+        // ... (Eski kodların aynen kalıyor)
         Vector3 mouseWorldPosition = mainCam.ScreenToWorldPoint(InputHandler.Instance.MousePosition);
         mouseWorldPosition.z = 0f;
 
@@ -34,7 +54,6 @@ public class PlayerAim : MonoBehaviour
         float angle = Mathf.Atan2(aimDirection.y, aimDirection.x) * Mathf.Rad2Deg;
         weaponPivot.eulerAngles = new Vector3(0, 0, angle);
 
-        // 1. Sağ/Sol (Flip) Kontrolü
         if (angle > 90 || angle < -90)
         {
             bodyRenderer.flipX = true;
@@ -46,22 +65,16 @@ public class PlayerAim : MonoBehaviour
             weaponRenderer.flipY = false;
         }
 
-        // 2. GÜNCELLENEN: Daraltılmış Dinamik Derinlik Kontrolü
-        
-        // Hesaplama: 90 derecenin sağına ve soluna yayın yarısı kadar açı ekle/çıkar
         float halfArc = behindArcAngle / 2f;
         float startAngle = 90f - halfArc;
         float endAngle = 90f + halfArc;
 
-        // Açı bu dar aralıktaysa (Yani fare tam yukarılara yakınsa)
         if (angle > startAngle && angle < endAngle)
         {
-            // Silahı bedenin arkasına at
             weaponRenderer.sortingOrder = bodyRenderer.sortingOrder - 1; 
         }
-        else // Diğer tüm durumlarda (Sağ-Yukarı, Sol-Yukarı, Aşağılar vs.)
+        else 
         {
-            // Silahı bedenin önüne al
             weaponRenderer.sortingOrder = bodyRenderer.sortingOrder + 1; 
         }
     }

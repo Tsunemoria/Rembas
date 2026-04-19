@@ -7,6 +7,7 @@ public class Enemy : MonoBehaviour
 
     private Transform player;
     private float nextDamageTime;
+    private bool isPlayerAlive = true; // YENİ EKLENDİ
 
     void Start()
     {
@@ -17,9 +18,36 @@ public class Enemy : MonoBehaviour
         }
     }
 
+    // YENİ EKLENDİ: Fişeği dinlemeye başla
+    private void OnEnable()
+    {
+        Health.OnPlayerDeath += StopChasing;
+    }
+
+    // GÜNCELLENDİ: Hem dinlemeyi bırak, hem SpawnManager'a haber ver
+    private void OnDisable()
+    {
+        Health.OnPlayerDeath -= StopChasing; 
+
+        SpawnManager spawnManager = FindAnyObjectByType<SpawnManager>();
+        if (spawnManager != null)
+        {
+            spawnManager.EnemyDied();
+        }
+    }
+
+    // YENİ EKLENDİ: Fişek atıldığında çalışacak fonksiyon
+    private void StopChasing()
+    {
+        isPlayerAlive = false; 
+        // Not: Eğer zombilerin "Idle" (Bekleme) animasyonu varsa, ileride buraya
+        // GetComponent<Animator>().SetTrigger("Idle"); ekleyebilirsin.
+    }
+
     void Update()
     {
-        if (player != null)
+        // GÜNCELLENDİ: Artık sadece oyuncu yaşıyorsa takip edecek
+        if (player != null && isPlayerAlive)
         {
             MoveTowardsPlayer();
         }
@@ -33,11 +61,10 @@ public class Enemy : MonoBehaviour
 
     private void OnCollisionStay2D(Collision2D collision)
     {
-        if (collision.gameObject.CompareTag("Player"))
+        if (collision.gameObject.CompareTag("Player") && isPlayerAlive) // Oyuncu ölüyse vurma!
         {
             if (Time.time >= nextDamageTime)
             {
-                // Senin Health scriptine ulaşıp hasar veriyoruz
                 Health playerHealth = collision.gameObject.GetComponent<Health>();
                 if (playerHealth != null)
                 {
@@ -49,20 +76,6 @@ public class Enemy : MonoBehaviour
         }
     }
 
-    // Obje havuza geri döndüğünde (kapatıldığında) çalışır
-    private void OnDisable()
-    {
-        // Dalga (Wave) kontrolü için SpawnManager'a "ben öldüm" diyoruz
-        // Unity'nin yeni versiyonlarına uygun, daha performanslı arama yöntemi:
-        SpawnManager spawnManager = FindAnyObjectByType<SpawnManager>();
-        
-        if (spawnManager != null)
-        {
-            spawnManager.EnemyDied();
-        }
-    }
-
-    // Düşman öldüğünde bu metod çalışacak ve skoru yollayacak
     public void GrantScore()
     {
         if (ScoreManager.instance != null)

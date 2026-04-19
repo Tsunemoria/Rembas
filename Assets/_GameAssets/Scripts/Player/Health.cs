@@ -1,15 +1,28 @@
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.SceneManagement;
-
+using System.Collections;
+using System;
 
 public class Health : MonoBehaviour
 {
     [SerializeField] private float maxHealth = 100f;
     private float currentHealth;
 
-    // Profesyonel dokunuş: Ölünce ne olacağını Unity içinden seçebileceğiz
-    public UnityEvent onDie; 
+    [Header("Görsel & Animasyon")]
+    public Animator animator; 
+    public SpriteRenderer spriteRenderer; 
+    public bool hasHitAnimation = true;   
+
+    // --- İŞTE EKSİK OLAN SATIR BURASIYDI ---
+    [Header("Ölüm Ayarları")]
+    public float deathDelay = 5f; // Gecikme süresi (Inspector'dan değişebilir)
+    // ---------------------------------------
+
+    [Header("Olaylar")]
+    public UnityEvent onDie;
+
+    public static event Action OnPlayerDeath;
 
     void Start()
     {
@@ -19,34 +32,77 @@ public class Health : MonoBehaviour
     public void TakeDamage(float amount)
     {
         currentHealth -= amount;
+        
         Debug.Log(gameObject.name + " hasar aldı! Kalan: " + currentHealth);
 
-        if (currentHealth <= 0)
+        if (currentHealth > 0)
+        {
+            if (animator != null && hasHitAnimation)
+            {
+                animator.SetTrigger("Hit");
+            }
+
+            if (spriteRenderer != null)
+            {
+                StartCoroutine(FlashRed());
+            }
+        }
+        else
         {
             Die();
         }
     }
 
+    private IEnumerator FlashRed()
+    {
+        Color originalColor = spriteRenderer.color; 
+        spriteRenderer.color = Color.red;           
+        yield return new WaitForSeconds(0.15f);     
+        spriteRenderer.color = originalColor;       
+    }
+
     private void Die()
     {
-        onDie.Invoke(); // "Ben öldüm, üzerime ne tanımlandıysa onu yap" der.
+        if (animator != null) animator.SetTrigger("Dead");
+        onDie.Invoke(); 
+
+        if (gameObject.CompareTag("Player"))
+        {
+            gameObject.tag = "Untagged"; 
+            
+            Collider2D col = GetComponent<Collider2D>();
+            if (col != null) col.enabled = false;
+            
+            // YENİ EKLENDİ: Fişeği ateşle! (OnPlayerDeath'i dinleyen herkese haber yolla)
+            OnPlayerDeath?.Invoke(); 
+
+            RestartSceneWithDelay(deathDelay);
+        }
+    }
+
+    public void RestartSceneWithDelay(float delay)
+    {
+        StartCoroutine(WaitAndRestart(delay));
+    }
+
+    private IEnumerator WaitAndRestart(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     public void SelfDestroy()
-{
-    Destroy(gameObject);
-}
+    {
+        Destroy(gameObject, 1.5f); 
+    }
 
-public void RestartScene()
-{
-    // Mevcut aktif sahneyi bul ve yeniden yükle
-    SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-}
+    public void RestartScene()
+    {
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+    }
 
-// Object Pooling için canı sıfırlama fonksiyonu
     public void ResetHealth()
     {
         currentHealth = maxHealth;
     }
-
 }
