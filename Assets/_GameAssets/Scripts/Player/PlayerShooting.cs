@@ -1,27 +1,28 @@
 using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
+using System; // YENİ EKLENDİ: Fişek (Action) sistemini kullanabilmek için şart!
 
 public class PlayerShooting : MonoBehaviour
 {
+    // YENİ EKLENDİ: Silah değiştiğinde gökyüzüne atılacak sinyal fişeği
+    public static event Action<int> OnWeaponChanged; 
+
     [Header("Silah Envanteri")]
-    public WeaponData[] weapons; // Q ve E ile aralarında geçiş yapacağımız silahlar
+    public WeaponData[] weapons; 
     private int currentWeaponIndex = 0;
 
     [Header("Görsel Referanslar")]
-    // YENİ EKLENEN SATIR: Hiyerarşideki WeaponSprite objesinin kendisi
     public SpriteRenderer weaponRenderer;
 
     [Header("Ateş Ayarları")]
     public Transform firePoint;
     private float nextFireTime = 0f;
 
-    // Mermi Havuzu (Farklı mermi tipleri için Sözlük yapısı)
     private Dictionary<GameObject, List<GameObject>> bulletPools = new Dictionary<GameObject, List<GameObject>>();
-
+    
     void Start()
     {
-        // Envanterdeki her silahın mermisi için başlangıçta havuz oluştur (15'er tane)
         foreach (WeaponData weapon in weapons)
         {
             if (!bulletPools.ContainsKey(weapon.bulletPrefab))
@@ -41,10 +42,8 @@ public class PlayerShooting : MonoBehaviour
     {
         HandleWeaponSwitch();
 
-        // Mevcut seçili silahı al
         WeaponData currentWeapon = weapons[currentWeaponIndex];
 
-        // Ateş Etme Kontrolü
         if (InputHandler.Instance.FireInput && Time.time >= nextFireTime)
         {
             Shoot(currentWeapon);
@@ -54,7 +53,6 @@ public class PlayerShooting : MonoBehaviour
 
     private void HandleWeaponSwitch()
     {
-        // Önceki silaha geç (Q tuşu)
         if (InputHandler.Instance.PreviousWeaponInput)
         {
             currentWeaponIndex--;
@@ -63,7 +61,6 @@ public class PlayerShooting : MonoBehaviour
 
             UpdateWeaponVisual();
         }
-        // Sonraki silaha geç (E tuşu)
         else if (InputHandler.Instance.NextWeaponInput)
         {
             currentWeaponIndex++;
@@ -76,7 +73,6 @@ public class PlayerShooting : MonoBehaviour
 
     private void Shoot(WeaponData weapon)
     {
-        // Tekli veya çoklu (pompalı) atış hesaplaması
         float startAngle = -weapon.spreadAngle / 2f;
         float angleStep = weapon.pelletCount > 1 ? weapon.spreadAngle / (weapon.pelletCount - 1) : 0f;
 
@@ -85,7 +81,6 @@ public class PlayerShooting : MonoBehaviour
             GameObject bullet = GetBulletFromPool(weapon.bulletPrefab);
             if (bullet != null)
             {
-                // Merminin çıkış açısını ayarla (Pompalı ise her mermi farklı açıya gider)
                 float currentAngle = startAngle + (angleStep * i);
                 Quaternion rotation = firePoint.rotation * Quaternion.Euler(0, 0, currentAngle);
 
@@ -93,18 +88,15 @@ public class PlayerShooting : MonoBehaviour
                 bullet.transform.rotation = rotation;
                 bullet.SetActive(true);
 
-                // Mermiye hasar ve ömür bilgisini gönder
                 bullet.GetComponent<Bullet>().Setup(weapon.damage, weapon.bulletLifeTime);
 
-                // Mermiyi fırlat
                 Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
-                rb.linearVelocity = Vector2.zero; // Havuzdan gelen merminin eski hızını sıfırla
+                rb.linearVelocity = Vector2.zero; 
                 rb.AddForce(bullet.transform.right * weapon.bulletForce, ForceMode2D.Impulse);
             }
         }
     }
 
-    // --- Havuz (Pool) Yardımcı Metodları ---
     private GameObject GetBulletFromPool(GameObject prefab)
     {
         List<GameObject> pool = bulletPools[prefab];
@@ -115,7 +107,6 @@ public class PlayerShooting : MonoBehaviour
                 return bullet;
             }
         }
-        // Havuzda kalmadıysa yeni üret
         return CreateNewBullet(prefab);
     }
 
@@ -133,5 +124,8 @@ public class PlayerShooting : MonoBehaviour
         {
             weaponRenderer.sprite = weapons[currentWeaponIndex].weaponSprite;
         }
+        
+        // YENİ EKLENDİ: Görsel değiştiği an fişeği de patlat ki UIManager görsün!
+        OnWeaponChanged?.Invoke(currentWeaponIndex);
     }
 }

@@ -1,48 +1,59 @@
 using UnityEngine;
+using UnityEngine.UI; // EKSİK OLAN KÜTÜPHANE BURADA (Image kullanabilmek için şart)
 using UnityEngine.SceneManagement;
-using System.Collections; // YENİ EKLENDİ: Zamanlayıcı (Coroutine) kullanabilmek için şart!
+using System.Collections;
 
 public class UIManager : MonoBehaviour
 {
-    [Header("Arayüz Elemanları")]
+    [Header("Game Over Arayüzü")]
     public GameObject gameOverPanel; 
+    public float showDelay = 1.5f;
 
-    [Header("Ayarlar")]
-    [Tooltip("Öldükten kaç saniye sonra Game Over ekranı gelsin?")]
-    public float showDelay = 1.5f; // YENİ EKLENDİ: Gecikme süresi
+    [Header("Silah Arayüzü")]
+    public Image weapon1_UI; // 1. Silahın çerçevesi/resmi
+    public Image weapon2_UI; // 2. Silahın çerçevesi/resmi
 
-    // Sinyal fişeğini dinlemeye başla
     private void OnEnable()
     {
-        Health.OnPlayerDeath += StartGameOverSequence; // Fonksiyonun adını değiştirdik
+        Health.OnPlayerDeath += StartGameOverSequence;
+        PlayerShooting.OnWeaponChanged += UpdateWeaponUI; // Fişeği dinle
     }
 
-    // Obje kapanırsa dinlemeyi bırak
     private void OnDisable()
     {
         Health.OnPlayerDeath -= StartGameOverSequence;
+        PlayerShooting.OnWeaponChanged -= UpdateWeaponUI; // Dinlemeyi bırak
     }
 
-    // Fişek atıldığında (Oyuncu öldüğünde) artık direkt açmıyoruz, sayacı başlatıyoruz
+    // EKSİK OLAN ASIL FONKSİYON BURASI! Fişek patladığında burası çalışacak:
+    private void UpdateWeaponUI(int weaponIndex)
+    {
+        if (weaponIndex == 0) // 1. Silah Seçildiyse
+        {
+            weapon1_UI.color = new Color(1f, 1f, 1f, 1f);   // 1. Silahı %100 Parlak yap
+            weapon2_UI.color = new Color(1f, 1f, 1f, 0.4f); // 2. Silahı %40 Sönük yap
+        }
+        else if (weaponIndex == 1) // 2. Silah Seçildiyse
+        {
+            weapon1_UI.color = new Color(1f, 1f, 1f, 0.4f); // 1. Silahı %40 Sönük yap
+            weapon2_UI.color = new Color(1f, 1f, 1f, 1f);   // 2. Silahı %100 Parlak yap
+        }
+    }
+
     private void StartGameOverSequence()
     {
         StartCoroutine(ShowPanelWithDelay());
     }
 
-    // YENİ EKLENDİ: Geri sayım yapan zamanlayıcı
     private IEnumerator ShowPanelWithDelay()
     {
-        // Belirlediğimiz süre (showDelay) kadar hiçbir şey yapmadan bekle
         yield return new WaitForSeconds(showDelay); 
-
-        // Süre dolunca paneli aç
         if (gameOverPanel != null)
         {
             gameOverPanel.SetActive(true); 
         }
     }
 
-    // Butona tıkladığımızda çalışacak fonksiyon
     public void RestartGame()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

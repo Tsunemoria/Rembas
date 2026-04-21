@@ -13,9 +13,15 @@ MonoBehaviour:
   m_Name: BossEnemy
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: RegularEnemy
-  enemyPrefab: {fileID: 1181803038727022261, guid: a9e03253ad7d747cd81637b862ec0fe3, type: 3}
+  enemyPrefab: {fileID: 8910004968534036551, guid: 41ead7177e4aa454eb9e0682af9b641e, type: 3}
   maxHealth: 500
   moveSpeed: 3
   damage: 35
   damageDelay: 2
   scoreReward: 200
+  isRanged: 0
+  projectilePrefab: {fileID: 0}
+  stoppingDistance: 5
+  retreatDistance: 3
+  fireRate: 1.5
+  projectileForce: 10
