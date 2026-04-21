@@ -75,8 +75,6 @@ public class Health : MonoBehaviour
             
             // YENİ EKLENDİ: Fişeği ateşle! (OnPlayerDeath'i dinleyen herkese haber yolla)
             OnPlayerDeath?.Invoke(); 
-
-            RestartSceneWithDelay(deathDelay);
         }
     }
 

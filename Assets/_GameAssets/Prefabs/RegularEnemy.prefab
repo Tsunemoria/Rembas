@@ -63,6 +63,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Health
   maxHealth: 50
   animator: {fileID: 3517659133455161107}
+  spriteRenderer: {fileID: 0}
+  hasHitAnimation: 1
+  deathDelay: 5
   onDie:
     m_PersistentCalls:
       m_Calls:
@@ -191,7 +194,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_LocalScale: {x: 1.3, y: 1.3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3768622851034824120}
