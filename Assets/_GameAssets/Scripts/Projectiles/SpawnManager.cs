@@ -1,16 +1,20 @@
 using UnityEngine;
 using System.Collections.Generic;
+using System; // Fişekler (Action) için eklendi
 
 public class SpawnManager : MonoBehaviour
 {
+    // YENİ EKLENDİ: UI için sinyal fişekleri
+    public static event Action<int> OnWaveChanged;
+    public static event Action<int> OnEnemyCountChanged;
+    public static event Action<float> OnTimerChanged;
+
     [Header("Düşman Tipleri")]
     public EnemyData[] enemyTypes; 
 
     [Header("Havuz (Pool) Ayarları")]
     public int poolSizePerEnemy = 10; 
     private Dictionary<EnemyData, List<GameObject>> enemyPools;
-
-    // YENİ EKLENEN DEĞİŞKEN: Düşmanları tutacağımız ana klasör
     private Transform enemiesParentFolder; 
 
     [Header("Spawn Ayarları")]
@@ -24,12 +28,12 @@ public class SpawnManager : MonoBehaviour
     
     private float waveTimer;
     private int currentActiveEnemies;
+    private int currentWaveNumber = 1; // YENİ EKLENDİ: Kaçıncı dalgada olduğumuzu tutar
 
     void Start()
     {
-        // YENİ EKLENEN KOD: Oyun başladığında hiyerarşide "---Enemies---" adında boş bir obje yarat
         GameObject folderObj = new GameObject("---Enemies---");
-        enemiesParentFolder = folderObj.transform; // Referansını al
+        enemiesParentFolder = folderObj.transform; 
 
         InitializePools();
         StartWave();
@@ -38,6 +42,10 @@ public class SpawnManager : MonoBehaviour
     void Update()
     {
         waveTimer += Time.deltaTime;
+
+        // YENİ EKLENDİ: Süreyi hesapla ve UI'a gönder
+        float timeLeft = Mathf.Max(0, waveDuration - waveTimer);
+        OnTimerChanged?.Invoke(timeLeft);
 
         if (waveTimer >= waveDuration || currentActiveEnemies <= 0)
         {
@@ -54,9 +62,7 @@ public class SpawnManager : MonoBehaviour
             List<GameObject> pool = new List<GameObject>();
             for (int i = 0; i < poolSizePerEnemy; i++)
             {
-                // GÜNCELLENEN KOD: transform yerine enemiesParentFolder yazdık
                 GameObject obj = Instantiate(data.enemyPrefab, enemiesParentFolder);
-                
                 obj.SetActive(false);
                 obj.GetComponent<Enemy>().enemyData = data; 
                 pool.Add(obj);
@@ -77,7 +83,6 @@ public class SpawnManager : MonoBehaviour
             }
         }
         
-        // GÜNCELLENEN KOD: Havuz yetmezse yeni üretileni de klasörün içine atıyoruz
         GameObject newObj = Instantiate(data.enemyPrefab, enemiesParentFolder);
         newObj.GetComponent<Enemy>().enemyData = data;
         newObj.SetActive(false);
@@ -94,11 +99,15 @@ public class SpawnManager : MonoBehaviour
         {
             SpawnSingleEnemy();
         }
+
+        // YENİ EKLENDİ: Dalga başladığında UI'ı güncelle
+        OnWaveChanged?.Invoke(currentWaveNumber);
+        OnEnemyCountChanged?.Invoke(currentActiveEnemies);
     }
 
     void SpawnSingleEnemy()
     {
-        EnemyData randomType = enemyTypes[Random.Range(0, enemyTypes.Length)];
+        EnemyData randomType = enemyTypes[UnityEngine.Random.Range(0, enemyTypes.Length)];
         GameObject enemy = GetEnemyFromPool(randomType);
         
         if (enemy != null)
@@ -113,12 +122,13 @@ public class SpawnManager : MonoBehaviour
             }
 
             currentActiveEnemies++;
+            OnEnemyCountChanged?.Invoke(currentActiveEnemies); // YENİ EKLENDİ: Zombi doğunca sayıyı güncelle
         }
     }
 
     Vector2 GetRandomSpawnPosition()
     {
-        float randomAngle = Random.Range(0f, 360f);
+        float randomAngle = UnityEngine.Random.Range(0f, 360f);
         Vector2 spawnDirection = new Vector2(Mathf.Cos(randomAngle), Mathf.Sin(randomAngle)).normalized;
         return (Vector2)player.position + (spawnDirection * spawnRadius);
     }
@@ -127,6 +137,7 @@ public class SpawnManager : MonoBehaviour
     {
         currentActiveEnemies--;
         currentActiveEnemies = Mathf.Max(0, currentActiveEnemies); 
+        OnEnemyCountChanged?.Invoke(currentActiveEnemies); // YENİ EKLENDİ: Zombi ölünce sayıyı güncelle
     }
 
     void NextWave()
@@ -142,6 +153,7 @@ public class SpawnManager : MonoBehaviour
             }
         }
 
+        currentWaveNumber++; // YENİ EKLENDİ: Dalga sayısını artır
         enemiesPerWave += extraEnemiesPerWave; 
         StartWave();
     }
