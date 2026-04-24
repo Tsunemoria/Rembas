@@ -163,6 +163,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   enemyData: {fileID: 11400000, guid: e50310e93a0ed4d4a8714f11b20c065f, type: 2}
+  firePoint: {fileID: 0}
 --- !u!114 &6858246032743813345
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -175,7 +176,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46d296c1a69894a9bb43b625a7f527ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 50
+  maxHealth: 300
   animator: {fileID: 4643446535712277099}
   spriteRenderer: {fileID: 0}
   hasHitAnimation: 1

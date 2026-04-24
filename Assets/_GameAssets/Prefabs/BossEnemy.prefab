@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6089545185141565215}
   - component: {fileID: 9087079869945087786}
+  - component: {fileID: 2559862624907637838}
   m_Layer: 0
   m_Name: EnemyVisual
   m_TagString: Untagged
@@ -91,6 +92,28 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!95 &2559862624907637838
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6244235621763193614}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 22100000, guid: 25f7a818644b68042bb0c0c2a28d1550, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &8910004968534036551
 GameObject:
   m_ObjectHideFlags: 0
@@ -140,6 +163,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   enemyData: {fileID: 11400000, guid: 34f1ac4265e2c4de89358e11b69d13dc, type: 2}
+  firePoint: {fileID: 0}
 --- !u!114 &2410072972200695441
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -152,8 +176,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46d296c1a69894a9bb43b625a7f527ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 50
-  animator: {fileID: 0}
+  maxHealth: 1000
+  animator: {fileID: 2559862624907637838}
   spriteRenderer: {fileID: 0}
   hasHitAnimation: 1
   deathDelay: 5
@@ -164,6 +188,18 @@ MonoBehaviour:
         m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
         m_MethodName: SetActive
         m_Mode: 6
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
+      - m_Target: {fileID: 6068139404729074570}
+        m_TargetAssemblyTypeName: Enemy, Assembly-CSharp
+        m_MethodName: GrantScore
+        m_Mode: 1
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine

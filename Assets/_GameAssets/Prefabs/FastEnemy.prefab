@@ -102,7 +102,7 @@ Animator:
   m_GameObject: {fileID: 6269499751642983399}
   m_Enabled: 1
   m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 22100000, guid: 050556270436d4f4288557291a1a99c0, type: 2}
+  m_Controller: {fileID: 9100000, guid: f2855d618fc8d9c499189d3f39b9cbbc, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0
@@ -163,6 +163,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Enemy
   enemyData: {fileID: 11400000, guid: eea299dd6213945b6b0c1e6acb9126cc, type: 2}
+  firePoint: {fileID: 0}
 --- !u!114 &6984239985797964353
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -175,7 +176,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 46d296c1a69894a9bb43b625a7f527ab, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Health
-  maxHealth: 50
+  maxHealth: 60
   animator: {fileID: 1800999473841585803}
   spriteRenderer: {fileID: 0}
   hasHitAnimation: 1
