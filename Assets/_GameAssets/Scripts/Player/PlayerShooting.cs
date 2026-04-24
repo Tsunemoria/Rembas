@@ -73,18 +73,24 @@ public class PlayerShooting : MonoBehaviour
 
     private void Shoot(WeaponData weapon)
     {
-        float startAngle = -weapon.spreadAngle / 2f;
-        float angleStep = weapon.pelletCount > 1 ? weapon.spreadAngle / (weapon.pelletCount - 1) : 0f;
+        // Dağılımın yarısını buluyoruz
+        float halfSpread = weapon.spreadAngle / 2f;
 
         for (int i = 0; i < weapon.pelletCount; i++)
         {
             GameObject bullet = GetBulletFromPool(weapon.bulletPrefab);
             if (bullet != null)
             {
-                float currentAngle = startAngle + (angleStep * i);
-                Quaternion rotation = firePoint.rotation * Quaternion.Euler(0, 0, currentAngle);
+                // 1. AÇI SAPMASI: Her mermi rastgele bir yöne sapar
+                float randomAngle = UnityEngine.Random.Range(-halfSpread, halfSpread);
+                Quaternion rotation = firePoint.rotation * Quaternion.Euler(0, 0, randomAngle);
 
-                bullet.transform.position = firePoint.position;
+                // 2. KONUM SAPMASI: Mermiler namludan tam aynı hizada çıkmaz, hafif ileri/geri rastgele yerleşir
+                // Eğer tek mermi atıyorsak (Rifle) konumu bozma, çoklu mermi ise (Pompalı) boz.
+                float randomPositionOffset = (weapon.pelletCount > 1) ? UnityEngine.Random.Range(-0.4f, 0.2f) : 0f;
+                Vector3 spawnPosition = firePoint.position + (firePoint.right * randomPositionOffset);
+
+                bullet.transform.position = spawnPosition;
                 bullet.transform.rotation = rotation;
                 bullet.SetActive(true);
 
@@ -92,7 +98,13 @@ public class PlayerShooting : MonoBehaviour
 
                 Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
                 rb.linearVelocity = Vector2.zero; 
-                rb.AddForce(bullet.transform.right * weapon.bulletForce, ForceMode2D.Impulse);
+
+                // 3. HIZ SAPMASI: Mermilerin çıkış gücünü %75 ile %120 arasında rastgele değiştir
+                float randomForceMultiplier = (weapon.pelletCount > 1) ? UnityEngine.Random.Range(0.75f, 1.20f) : 1f;
+                float finalForce = weapon.bulletForce * randomForceMultiplier;
+
+                // Mermiyi hesaplanan o rastgele ve dengesiz güçle fırlat!
+                rb.AddForce(bullet.transform.right * finalForce, ForceMode2D.Impulse);
             }
         }
     }

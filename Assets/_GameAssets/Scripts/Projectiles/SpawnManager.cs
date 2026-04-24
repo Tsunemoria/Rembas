@@ -2,37 +2,40 @@ using UnityEngine;
 using System.Collections.Generic;
 using System;
 
-// --- YENİ: ARAYÜZDEN TABLOYU GİRMENİ SAĞLAYACAK YAPILAR ---
-
 [System.Serializable]
 public class WaveEnemyConfig
 {
-    public EnemyData enemyData; // Hangi düşman?
-    public int amountToSpawn;   // Bu dalgada bundan kaç tane çıkacak?
+    public EnemyData enemyData; 
+    public int amountToSpawn;   
 }
 
 [System.Serializable]
 public class WaveConfig
 {
-    public string waveName; // Örn: "Wave 5 (Boss)"
-    public float waveDuration = 60f; // Bu dalga kaç saniye sürecek?
-    public float spawnInterval = 1f; // Düşmanlar kaç saniyede bir doğsun? (Damla damla)
-    public List<WaveEnemyConfig> enemies; // Tablodaki düşman listesi
+    public string waveName; 
+    public float waveDuration = 60f; 
+    public float spawnInterval = 1f; 
+    public List<WaveEnemyConfig> enemies; 
 }
 
 public class SpawnManager : MonoBehaviour
 {
+    public static SpawnManager instance;
+
+    private void Awake()
+    {
+        instance = this;
+    }
     public static event Action<int> OnWaveChanged;
     public static event Action<int> OnEnemyCountChanged;
     public static event Action<float> OnTimerChanged;
 
     [Header("Dalga (Wave) Ayarları")]
-    [Tooltip("Excel tablosundaki dalgaları buraya gireceksin")]
     public List<WaveConfig> waves; 
     private int currentWaveIndex = 0;
 
     [Header("Performans Sınırları")]
-    public int maxActiveEnemies = 50; // KURAL 3: Sahnede aynı anda max 50 zombi!
+    public int maxActiveEnemies = 50; 
     public int poolSizePerEnemy = 20;
 
     private Dictionary<EnemyData, List<GameObject>> enemyPools;
@@ -42,9 +45,10 @@ public class SpawnManager : MonoBehaviour
     // --- Durum Değişkenleri ---
     private float waveTimer;
     private float spawnTimer;
-    private int currentActiveEnemies;
     
-    // O anki dalgada doğmayı bekleyen zombilerin sırası
+    private int currentActiveEnemies; // Performans için: Ekranda kaç tane var?
+    private int totalEnemiesLeftToKill; // UI İçin: Öldürülecek kaç tane kaldı? (YENİ)
+    
     private List<EnemyData> pendingEnemiesToSpawn = new List<EnemyData>();
 
     void Start()
@@ -61,7 +65,6 @@ public class SpawnManager : MonoBehaviour
         enemyPools = new Dictionary<EnemyData, List<GameObject>>();
         HashSet<EnemyData> uniqueEnemies = new HashSet<EnemyData>();
         
-        // Tüm dalgalardaki tüm farklı düşman tiplerini bul
         foreach (var wave in waves)
         {
             foreach (var waveEnemy in wave.enemies)
@@ -71,7 +74,6 @@ public class SpawnManager : MonoBehaviour
             }
         }
 
-        // Onlar için havuz oluştur
         foreach (EnemyData data in uniqueEnemies)
         {
             List<GameObject> pool = new List<GameObject>();
@@ -88,7 +90,6 @@ public class SpawnManager : MonoBehaviour
 
     void StartWave(int waveIndex)
     {
-        // Tüm dalgalar bittiyse (Oyunu kazandın durumu)
         if (waveIndex >= waves.Count) 
         {
             Debug.Log("TÜM DALGALAR BİTTİ! OYUN KAZANILDI!");
@@ -100,22 +101,35 @@ public class SpawnManager : MonoBehaviour
         spawnTimer = 0f;
         
         WaveConfig currentWave = waves[currentWaveIndex];
-        pendingEnemiesToSpawn.Clear();
 
-        // KURAL 1: Tablodaki miktarları "Doğacaklar Sırasına" ekle
+        // --- HATA BURADAYDI: İŞTE ÇÖZÜM ---
+        // Eğer önceki dalgadan doğmaya vakit bulamamış ve kuyrukta kalmış zombiler varsa,
+        // onları kuyruktan sildiğimiz için oyuncunun "Öldürme Hedefi" listesinden de düşmeliyiz!
+        totalEnemiesLeftToKill -= pendingEnemiesToSpawn.Count;
+        totalEnemiesLeftToKill = Mathf.Max(0, totalEnemiesLeftToKill); 
+        
+        // Şimdi kuyruğu güvenle temizleyebiliriz
+        pendingEnemiesToSpawn.Clear();
+        // ----------------------------------
+
+        // Yeni dalgadaki zombi sayısını hesapla
+        int newEnemiesInThisWave = 0;
         foreach (var waveEnemy in currentWave.enemies)
         {
             for (int i = 0; i < waveEnemy.amountToSpawn; i++)
             {
                 pendingEnemiesToSpawn.Add(waveEnemy.enemyData);
+                newEnemiesInThisWave++;
             }
         }
 
-        // Sırayı karıştır (Hepsi aynı anda çıkmasın, rastgele dağılsınlar)
+        // Yeni dalgayı hedefe ekle
+        totalEnemiesLeftToKill += newEnemiesInThisWave;
+
         ShuffleList(pendingEnemiesToSpawn);
 
         OnWaveChanged?.Invoke(currentWaveIndex + 1);
-        OnEnemyCountChanged?.Invoke(currentActiveEnemies);
+        OnEnemyCountChanged?.Invoke(totalEnemiesLeftToKill); 
     }
 
     void Update()
@@ -129,20 +143,22 @@ public class SpawnManager : MonoBehaviour
         float timeLeft = Mathf.Max(0, currentWave.waveDuration - waveTimer);
         OnTimerChanged?.Invoke(timeLeft);
 
-        // 2. Doğurma Mantığı (Zamana yayılmış "Damla Damla" doğma)
+        // 2. Doğurma Mantığı
         spawnTimer += Time.deltaTime;
         if (spawnTimer >= currentWave.spawnInterval)
         {
             spawnTimer = 0f;
-            // EĞER SAHNEDE 50'DEN AZ ZOMBİ VARSA VE LİSTEDE DOĞACAK ZOMBİ KALDIYSA DOĞUR:
             if (currentActiveEnemies < maxActiveEnemies && pendingEnemiesToSpawn.Count > 0)
             {
                 SpawnSingleEnemy();
             }
         }
 
-        // 3. Süre dolunca yeni dalgaya geç (Eski zombiler yaşamaya devam eder!)
-        if (waveTimer >= currentWave.waveDuration)
+        // 3. Dalga Atla Mantığı (Süre bittiyse VEYA her şeyi öldürdüysen)
+        bool isTimeUp = waveTimer >= currentWave.waveDuration;
+        bool isWaveCleared = (totalEnemiesLeftToKill <= 0); // YENİ: Temizleme kontrolü çok basitleşti!
+
+        if (isTimeUp || isWaveCleared)
         {
             StartWave(currentWaveIndex + 1);
         }
@@ -150,7 +166,6 @@ public class SpawnManager : MonoBehaviour
 
     void SpawnSingleEnemy()
     {
-        // Sıradaki zombiyi al ve sıradan çıkar
         EnemyData dataToSpawn = pendingEnemiesToSpawn[0];
         pendingEnemiesToSpawn.RemoveAt(0);
 
@@ -158,7 +173,6 @@ public class SpawnManager : MonoBehaviour
         
         if (enemy != null)
         {
-            // KURAL 2: Kameranın sınırlarında doğur!
             enemy.transform.position = GetCameraSpawnPosition();
             enemy.SetActive(true);
             
@@ -168,39 +182,38 @@ public class SpawnManager : MonoBehaviour
                 enemyHealth.ResetHealth();
             }
 
+            // Sadece performansı takip et, UI'ı GÜNCELLEME! (Çünkü doğması hedefi değiştirmez)
             currentActiveEnemies++;
-            OnEnemyCountChanged?.Invoke(currentActiveEnemies); 
         }
     }
 
-    // --- KURAL 2 MANTIĞI: KAMERA DIŞINDA DOĞMA ---
     Vector2 GetCameraSpawnPosition()
     {
         Camera cam = Camera.main;
-        if (cam == null) return player.position; // Güvenlik önlemi
+        if (cam == null) return player.position; 
 
         float height = 2f * cam.orthographicSize;
         float width = height * cam.aspect;
-        float buffer = 2f; // Ekranın ne kadar dışında doğacakları (Güvenli mesafe)
+        float buffer = 2f; 
 
         int side = UnityEngine.Random.Range(0, 4);
         Vector2 spawnPos = (Vector2)cam.transform.position;
 
         switch (side)
         {
-            case 0: // Üstte doğma
+            case 0: 
                 spawnPos.y += (height / 2f) + buffer;
                 spawnPos.x += UnityEngine.Random.Range(-width / 2f, width / 2f);
                 break;
-            case 1: // Altta doğma
+            case 1: 
                 spawnPos.y -= (height / 2f) + buffer;
                 spawnPos.x += UnityEngine.Random.Range(-width / 2f, width / 2f);
                 break;
-            case 2: // Solda doğma
+            case 2: 
                 spawnPos.x -= (width / 2f) + buffer;
                 spawnPos.y += UnityEngine.Random.Range(-height / 2f, height / 2f);
                 break;
-            case 3: // Sağda doğma
+            case 3: 
                 spawnPos.x += (width / 2f) + buffer;
                 spawnPos.y += UnityEngine.Random.Range(-height / 2f, height / 2f);
                 break;
@@ -228,10 +241,14 @@ public class SpawnManager : MonoBehaviour
     {
         currentActiveEnemies--;
         currentActiveEnemies = Mathf.Max(0, currentActiveEnemies); 
-        OnEnemyCountChanged?.Invoke(currentActiveEnemies); 
+
+        // YENİ: Düşman öldüğünde "Kalan Kotaları" azalt ve UI'ı güncelle!
+        totalEnemiesLeftToKill--;
+        totalEnemiesLeftToKill = Mathf.Max(0, totalEnemiesLeftToKill);
+        
+        OnEnemyCountChanged?.Invoke(totalEnemiesLeftToKill); 
     }
 
-    // Listeyi karıştıran matematik fonksiyonu
     void ShuffleList<T>(List<T> list)
     {
         for (int i = 0; i < list.Count; i++)

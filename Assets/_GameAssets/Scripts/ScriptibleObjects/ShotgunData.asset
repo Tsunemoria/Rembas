@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   weaponName: shotgun
   bulletPrefab: {fileID: 7012020514005963487, guid: f7c6a028027e0474f8aae6720e51c9df, type: 3}
-  fireRate: 0.8
-  bulletForce: 20
-  damage: 10
-  bulletLifeTime: 2
+  fireRate: 0.7
+  bulletForce: 22
+  damage: 35
+  bulletLifeTime: 0.32
   pelletCount: 5
-  spreadAngle: 30
+  spreadAngle: 45
   weaponSprite: {fileID: 1772703093, guid: 0d5e657ee5a074e4baa53d5b248a01d2, type: 3}

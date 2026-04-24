@@ -28,15 +28,10 @@ public class Enemy : MonoBehaviour
         Health.OnPlayerDeath += StopChasing;
     }
 
-    private void OnDisable()
+    private void OnDestroy()
     {
+        // Sadece dinlemeyi bırakır. Artık ölüm skorunu burası YÖNETMEYECEK!
         Health.OnPlayerDeath -= StopChasing; 
-
-        SpawnManager spawnManager = FindAnyObjectByType<SpawnManager>();
-        if (spawnManager != null)
-        {
-            spawnManager.EnemyDied();
-        }
     }
 
     private void StopChasing()

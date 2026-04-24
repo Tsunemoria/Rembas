@@ -14,11 +14,11 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: RegularEnemy
   enemyPrefab: {fileID: 1181803038727022261, guid: a9e03253ad7d747cd81637b862ec0fe3, type: 3}
-  maxHealth: 50
-  moveSpeed: 4
+  maxHealth: 100
+  moveSpeed: 1
   damage: 10
-  damageDelay: 1
-  scoreReward: 30
+  damageDelay: 1.5
+  scoreReward: 10
   isRanged: 0
   projectilePrefab: {fileID: 0}
   stoppingDistance: 5

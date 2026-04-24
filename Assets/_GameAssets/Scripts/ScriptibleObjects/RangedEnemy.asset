@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: FastEnemy
   enemyPrefab: {fileID: 8910004968534036551, guid: 29f0addabcfd14899bf2d1555ce1753d, type: 3}
-  maxHealth: 20
-  moveSpeed: 6
-  damage: 8
-  damageDelay: 1
+  maxHealth: 80
+  moveSpeed: 0.9
+  damage: 12
+  damageDelay: 1.8
   scoreReward: 10
   isRanged: 1
   projectilePrefab: {fileID: 7114254126459749691, guid: c92c73d75f0eb46cea5f33c4c046850a, type: 3}

@@ -8,16 +8,18 @@ public class Health : MonoBehaviour
 {
     [SerializeField] private float maxHealth = 100f;
     private float currentHealth;
+    
+    // YENİ: Zombinin çifte hasar alıp animasyonu bozmasını engeller
+    private bool isDead = false; 
 
     [Header("Görsel & Animasyon")]
     public Animator animator; 
     public SpriteRenderer spriteRenderer; 
     public bool hasHitAnimation = true;   
 
-    // --- İŞTE EKSİK OLAN SATIR BURASIYDI ---
     [Header("Ölüm Ayarları")]
-    public float deathDelay = 5f; // Gecikme süresi (Inspector'dan değişebilir)
-    // ---------------------------------------
+    [Tooltip("Ölüm animasyonunun uzunluğu ne kadarsa buraya o saniyeyi gir (Örn: 1.2)")]
+    public float deathDelay = 1f; 
 
     [Header("Olaylar")]
     public UnityEvent onDie;
@@ -31,6 +33,9 @@ public class Health : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
+        // YENİ: Eğer zaten ölüyse (animasyon oynuyorsa) hasar almaya devam etme!
+        if (isDead) return; 
+
         currentHealth -= amount;
         
         Debug.Log(gameObject.name + " hasar aldı! Kalan: " + currentHealth);
@@ -49,6 +54,7 @@ public class Health : MonoBehaviour
         }
         else
         {
+            isDead = true;
             Die();
         }
     }
@@ -64,7 +70,7 @@ public class Health : MonoBehaviour
     private void Die()
     {
         if (animator != null) animator.SetTrigger("Dead");
-        onDie.Invoke(); 
+        if (onDie != null) onDie.Invoke(); 
 
         if (gameObject.CompareTag("Player"))
         {
@@ -73,10 +79,50 @@ public class Health : MonoBehaviour
             Collider2D col = GetComponent<Collider2D>();
             if (col != null) col.enabled = false;
             
-            // YENİ EKLENDİ: Fişeği ateşle! (OnPlayerDeath'i dinleyen herkese haber yolla)
             OnPlayerDeath?.Invoke(); 
         }
+        else // EĞER ÖLEN BİR DÜŞMAN İSE
+        {
+            Collider2D col = GetComponent<Collider2D>();
+            if (col != null) col.enabled = false;
+
+            Enemy enemyScript = GetComponent<Enemy>();
+            if (enemyScript != null) enemyScript.enabled = false; 
+
+            // --- İŞTE YENİ VE KUSURSUZ SİSTEM BURASI ---
+            // Zombi sahte bir kapanma değil, GERÇEKTEN öldü. SpawnManager'a sayıyı düşür diyoruz!
+            if (SpawnManager.instance != null)
+            {
+                SpawnManager.instance.EnemyDied();
+            }
+
+            if (gameObject.activeInHierarchy)
+            {
+                StartCoroutine(WaitAndDeactivate(deathDelay));
+            }
+        }
     }
+
+    private IEnumerator WaitAndDeactivate(float delay)
+    {
+        yield return new WaitForSeconds(delay);
+        gameObject.SetActive(false); // Destroy YERİNE Havuz mantığı kullanıldı
+    }
+
+    public void ResetHealth()
+    {
+        currentHealth = maxHealth;
+        isDead = false;
+
+        // YENİ: Zombi havuzdan yeni dalga için çağrıldığında bedenini ve zekasını geri aç!
+        Collider2D col = GetComponent<Collider2D>();
+        if (col != null) col.enabled = true;
+
+        Enemy enemyScript = GetComponent<Enemy>();
+        if (enemyScript != null) enemyScript.enabled = true;
+    }
+
+    // --- AŞAĞIDAKİLER SENİN MEVCUT KODLARIN ---
 
     public void RestartSceneWithDelay(float delay)
     {
@@ -97,10 +143,5 @@ public class Health : MonoBehaviour
     public void RestartScene()
     {
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
-    }
-
-    public void ResetHealth()
-    {
-        currentHealth = maxHealth;
     }
 }

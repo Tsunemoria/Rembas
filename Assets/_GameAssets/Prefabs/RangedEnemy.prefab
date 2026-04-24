@@ -180,22 +180,10 @@ MonoBehaviour:
   animator: {fileID: 7823442645852946456}
   spriteRenderer: {fileID: 0}
   hasHitAnimation: 1
-  deathDelay: 5
+  deathDelay: 2
   onDie:
     m_PersistentCalls:
       m_Calls:
-      - m_Target: {fileID: 8910004968534036551}
-        m_TargetAssemblyTypeName: UnityEngine.GameObject, UnityEngine
-        m_MethodName: SetActive
-        m_Mode: 6
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
       - m_Target: {fileID: 6068139404729074570}
         m_TargetAssemblyTypeName: Enemy, Assembly-CSharp
         m_MethodName: GrantScore

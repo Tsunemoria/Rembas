@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: FastEnemy
   enemyPrefab: {fileID: 8910004968534036551, guid: fa3990e0dfc0c49169e7f402f3dcd45d, type: 3}
-  maxHealth: 5
-  moveSpeed: 10
+  maxHealth: 30
+  moveSpeed: 2.5
   damage: 5
   damageDelay: 0.5
   scoreReward: 3

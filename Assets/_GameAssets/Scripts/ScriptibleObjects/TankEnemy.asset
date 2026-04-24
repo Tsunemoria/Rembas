@@ -14,8 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::EnemyData
   enemyName: TankEnemy
   enemyPrefab: {fileID: 7140599236558365034, guid: adbe5c05bf71c4d8bac61c814d93da47, type: 3}
-  maxHealth: 100
-  moveSpeed: 2
+  maxHealth: 300
+  moveSpeed: 0.6
   damage: 10
-  damageDelay: 1
-  scoreReward: 50
+  damageDelay: 2
+  scoreReward: 25
+  isRanged: 0
+  projectilePrefab: {fileID: 0}
+  stoppingDistance: 5
+  retreatDistance: 3
+  fireRate: 1.5
+  projectileForce: 10
