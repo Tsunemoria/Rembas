@@ -2,6 +2,11 @@ using UnityEngine;
 
 public class Enemy : MonoBehaviour
 {
+
+    [Header("Geri Tepme Ayarları")]
+    public float knockbackForce = 5f; // Geri sekme şiddeti
+    public float knockbackDuration = 0.15f; // Kaç saniye afallayacak?
+    private bool isKnockedBack = false; // Şu an sekiyor mu?
     [Header("Veri Kaynağı")]
     public EnemyData enemyData;
 
@@ -41,6 +46,8 @@ public class Enemy : MonoBehaviour
 
     void Update()
     {
+        if (isKnockedBack) return;
+        
         if (player != null && isPlayerAlive)
         {
             // YOL AYRIMI: Düşmanın verisinde "isRanged" tikli mi?
@@ -142,5 +149,36 @@ public class Enemy : MonoBehaviour
         {
             ScoreManager.instance.AddScore(enemyData.scoreReward);
         }
+    }
+
+    public void Knockback(Vector3 hitPosition)
+    {
+        // Obje sahnede aktifse (havuzda kapanmadıysa) coroutine başlat
+        if (gameObject.activeInHierarchy) 
+        {
+            StartCoroutine(KnockbackRoutine(hitPosition));
+        }
+    }
+
+    private System.Collections.IEnumerator KnockbackRoutine(Vector3 hitPosition)
+    {
+        isKnockedBack = true; // Zombinin zekasını dondur
+        
+        // Merminin geldiği konuma göre geriye doğru bir vektör (yön) hesapla
+        Vector2 knockbackDirection = (transform.position - hitPosition).normalized;
+        
+        Rigidbody2D rb = GetComponent<Rigidbody2D>();
+        if (rb != null)
+        {
+            rb.linearVelocity = Vector2.zero; // Zombinin kendi yürüme hızını anında kes
+            rb.AddForce(knockbackDirection * knockbackForce, ForceMode2D.Impulse); // Geriye fırlat!
+        }
+
+        // Afallama süresi kadar bekle (Örn: 0.15 saniye)
+        yield return new WaitForSeconds(knockbackDuration);
+        
+        // Süre bitince hızı sıfırla ve zekayı tekrar aç
+        if (rb != null) rb.linearVelocity = Vector2.zero;
+        isKnockedBack = false;
     }
 }

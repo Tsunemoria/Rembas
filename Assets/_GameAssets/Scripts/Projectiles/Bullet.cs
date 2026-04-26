@@ -24,12 +24,27 @@ public class Bullet : MonoBehaviour
 
     private void OnTriggerEnter2D(Collider2D collision)
     {
-        Health health = collision.GetComponent<Health>();
+        // 1. Oyuncunun içinden geç (Zaten vardı)
+        if (collision.CompareTag("Player")) return;
 
-        if (health != null)
+        // --- İŞTE YENİ HAYAT KURTARAN KİLİT ---
+        // 2. Çarptığım şey BİR MERMİYSE (Kardeşimse) hiçbir şey yapma, içinden geç!
+        if (collision.GetComponent<Bullet>() != null) return;
+        // -------------------------------------
+
+        Health targetHealth = collision.GetComponent<Health>();
+        if (targetHealth != null)
         {
-            health.TakeDamage(damage); // Silahın belirlediği hasarı vur
-            gameObject.SetActive(false); // Çarpınca mermiyi kapat (havuza yolla)
+            targetHealth.TakeDamage(damage);
+
+            Enemy enemy = collision.GetComponent<Enemy>();
+            if (enemy != null)
+            {
+                enemy.Knockback(transform.position); 
+            }
         }
+
+        // Düşmana (veya duvara) çarptığında mermiyi yok et
+        gameObject.SetActive(false);
     }
 }

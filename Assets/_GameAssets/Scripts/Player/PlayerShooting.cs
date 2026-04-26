@@ -12,6 +12,10 @@ public class PlayerShooting : MonoBehaviour
     public WeaponData[] weapons; 
     private int currentWeaponIndex = 0;
 
+    [Header("Görsel Efektler")]
+    // ESKİ HALİ: public GameObject muzzleFlash;
+    public ParticleSystem muzzleParticle; // YENİ HALİ: Artık direkt parçacık sistemini alıyoruz
+
     [Header("Görsel Referanslar")]
     public SpriteRenderer weaponRenderer;
 
@@ -75,6 +79,11 @@ public class PlayerShooting : MonoBehaviour
     {
         // Dağılımın yarısını buluyoruz
         float halfSpread = weapon.spreadAngle / 2f;
+
+        if (muzzleParticle != null)
+    {
+        muzzleParticle.Play(); // Ateş edildiği an parçacıkları patlat!
+    }
 
         for (int i = 0; i < weapon.pelletCount; i++)
         {
@@ -140,4 +149,6 @@ public class PlayerShooting : MonoBehaviour
         // YENİ EKLENDİ: Görsel değiştiği an fişeği de patlat ki UIManager görsün!
         OnWeaponChanged?.Invoke(currentWeaponIndex);
     }
+
+    
 }
