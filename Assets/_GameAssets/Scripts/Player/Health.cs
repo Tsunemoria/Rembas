@@ -40,6 +40,11 @@ public class Health : MonoBehaviour
         
         Debug.Log(gameObject.name + " hasar aldı! Kalan: " + currentHealth);
 
+        if (!gameObject.CompareTag("Player") && TextManager.instance != null)
+        {
+            TextManager.instance.ShowDamageText((int)amount, transform.position);
+        }
+
         if (currentHealth > 0)
         {
             if (animator != null && hasHitAnimation)
