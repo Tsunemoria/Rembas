@@ -18,5 +18,8 @@ public class WeaponData : ScriptableObject
     
     [Header("Görsel Ayarlar")]
     public Sprite weaponSprite; // YENİ EKLENEN SATIR: Silahın karakterin elindeki görseli
+    [Header("Silah Hissiyatı")]
+    public float recoilForce = 15f; // Her silahın kendi özel geri tepme gücü
+    public float screenShakeIntensity = 1f; // YENİ: Ekran titreme şiddeti
 
 }

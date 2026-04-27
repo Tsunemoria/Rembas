@@ -21,3 +21,5 @@ MonoBehaviour:
   pelletCount: 5
   spreadAngle: 45
   weaponSprite: {fileID: 1772703093, guid: 0d5e657ee5a074e4baa53d5b248a01d2, type: 3}
+  recoilForce: 6
+  screenShakeIntensity: 1.5

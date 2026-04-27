@@ -6,6 +6,7 @@ using System;
 
 public class Health : MonoBehaviour
 {
+    public HealthBar healthBar;
     [SerializeField] private float maxHealth = 100f;
     private float currentHealth;
     
@@ -29,6 +30,7 @@ public class Health : MonoBehaviour
     void Start()
     {
         currentHealth = maxHealth;
+        if(healthBar != null) healthBar.SetMaxHealth(maxHealth);
     }
 
     public void TakeDamage(float amount)
@@ -37,6 +39,7 @@ public class Health : MonoBehaviour
         if (isDead) return; 
 
         currentHealth -= amount;
+        if(healthBar != null) healthBar.SetHealth(currentHealth);    
         
         Debug.Log(gameObject.name + " hasar aldı! Kalan: " + currentHealth);
 

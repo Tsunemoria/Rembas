@@ -2,6 +2,7 @@ using UnityEngine;
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
 using System; // YENİ EKLENDİ: Fişek (Action) sistemini kullanabilmek için şart!
+using Unity.Cinemachine;
 
 public class PlayerShooting : MonoBehaviour
 {
@@ -11,6 +12,10 @@ public class PlayerShooting : MonoBehaviour
     [Header("Silah Envanteri")]
     public WeaponData[] weapons; 
     private int currentWeaponIndex = 0;
+    [Header("Geri Tepme Ayarları")]
+    // ESKİ: public Rigidbody2D playerRb;
+    public PlayerMovement playerMovement; // YENİ: Artık direkt hareket scriptimize bağlanıyoruz
+    public CinemachineImpulseSource impulseSource; // YENİ: Sarsıntı motorumuz
 
     [Header("Görsel Efektler")]
     // ESKİ HALİ: public GameObject muzzleFlash;
@@ -84,6 +89,19 @@ public class PlayerShooting : MonoBehaviour
     {
         muzzleParticle.Play(); // Ateş edildiği an parçacıkları patlat!
     }
+    // --- YENİ EKLENEN GERİ TEPME (RECOIL) KODU ---
+        if (playerMovement != null)
+        {
+            Vector2 recoilDirection = -firePoint.right; 
+            
+            // DİKKAT: Artık 'recoilForce' değil, 'weapon.recoilForce' yazıyoruz!
+            playerMovement.ApplyRecoil(recoilDirection, weapon.recoilForce);
+        }
+        if (impulseSource != null)
+        {
+            // Silahın özel titreme şiddetiyle (screenShakeIntensity) ekranı sars!
+            impulseSource.GenerateImpulseWithForce(weapon.screenShakeIntensity);
+        }
 
         for (int i = 0; i < weapon.pelletCount; i++)
         {
