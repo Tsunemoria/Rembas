@@ -29,6 +29,7 @@ public class SpawnManager : MonoBehaviour
     public static event Action<int> OnWaveChanged;
     public static event Action<int> OnEnemyCountChanged;
     public static event Action<float> OnTimerChanged;
+    public static event Action OnGameWon;
 
     [Header("Dalga (Wave) Ayarları")]
     public List<WaveConfig> waves; 
@@ -157,13 +158,27 @@ public class SpawnManager : MonoBehaviour
         // 3. Dalga Atla Mantığı (Süre bittiyse VEYA her şeyi öldürdüysen)
         bool isTimeUp = waveTimer >= currentWave.waveDuration;
         bool isWaveCleared = (totalEnemiesLeftToKill <= 0); // YENİ: Temizleme kontrolü çok basitleşti!
+        bool isBossWave = ((currentWaveIndex + 1) % 5 == 0);
+        
+        bool canProgress = false; // Sonraki dalgaya geçme iznimiz var mı?
 
-        if (isTimeUp || isWaveCleared)
+        // Kuralları Koyuyoruz:
+        if (isBossWave)
         {
-            // --- YENİ EKLENEN UPGRADE (GÜÇLENDİRME) KONTROLÜ ---
-            // (currentWaveIndex + 1) kullanıyoruz çünkü kodda 1. dalga 0, 5. dalga 4 olarak geçiyor.
-            // % 5 == 0 demek: Eğer dalga 5, 10, 15, 20... ise demektir.
-            if ((currentWaveIndex + 1) % 5 == 0)
+            // Boss dalgasındaysak SADECE bölüm temizlendiğinde geç (süreyi umursama!)
+            canProgress = isWaveCleared;
+        }
+        else
+        {
+            // Normal dalgaysa süre bitince VEYA temizlenince geç
+            canProgress = (isTimeUp || isWaveCleared);
+        }
+
+        // Eğer geçiş izni verildiyse:
+        if (canProgress)
+        {
+            // Eğer biten dalga bir Boss dalgasıysa Upgrade menüsünü aç
+            if (isBossWave)
             {
                 UpgradeManager upgradeMenu = FindAnyObjectByType<UpgradeManager>();
                 if (upgradeMenu != null)
@@ -171,11 +186,10 @@ public class SpawnManager : MonoBehaviour
                     upgradeMenu.OpenUpgradeMenu(); // Oyunu dondur ve menüyü aç!
                 }
             }
-            // ---------------------------------------------------
 
-            StartWave(currentWaveIndex + 1); // Sonraki dalgayı arka planda başlat
+            StartWave(currentWaveIndex + 1); // Sonraki dalgayı başlat
         }
-    } 
+    } // Update fonksiyonunun bitiş parantezi 
 
     void SpawnSingleEnemy()
     {

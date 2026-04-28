@@ -2,7 +2,8 @@ using UnityEngine;
 using UnityEngine.UI; 
 using UnityEngine.SceneManagement;
 using System.Collections;
-using TMPro; // YENİ EKLENDİ: Yazılar (Text) için gerekli kütüphane
+using TMPro; 
+using System; // Action kullanmak için gerekli
 
 public class UIManager : MonoBehaviour
 {
@@ -10,11 +11,14 @@ public class UIManager : MonoBehaviour
     public GameObject gameOverPanel; 
     public float showDelay = 1.5f;
 
+    [Header("Win Arayüzü")] // YENİ EKLENDİ
+    public GameObject winPanel; 
+
     [Header("Silah Arayüzü")]
     public Image weapon1_UI; 
     public Image weapon2_UI; 
 
-    [Header("Dalga Bilgileri Arayüzü")] // YENİ EKLENDİ
+    [Header("Dalga Bilgileri Arayüzü")]
     public TextMeshProUGUI waveText;
     public TextMeshProUGUI enemyCountText;
     public TextMeshProUGUI timerText;
@@ -24,10 +28,12 @@ public class UIManager : MonoBehaviour
         Health.OnPlayerDeath += StartGameOverSequence;
         PlayerShooting.OnWeaponChanged += UpdateWeaponUI; 
         
-        // YENİ EKLENDİ: SpawnManager'dan gelen fişekleri dinle
         SpawnManager.OnWaveChanged += UpdateWaveText;
         SpawnManager.OnEnemyCountChanged += UpdateEnemyCountText;
         SpawnManager.OnTimerChanged += UpdateTimerText;
+        
+        // YENİ EKLENDİ: Oyun kazanıldığında tetiklenecek
+        SpawnManager.OnGameWon += ShowWinScreen; 
     }
 
     private void OnDisable()
@@ -35,29 +41,36 @@ public class UIManager : MonoBehaviour
         Health.OnPlayerDeath -= StartGameOverSequence;
         PlayerShooting.OnWeaponChanged -= UpdateWeaponUI; 
 
-        // YENİ EKLENDİ: Dinlemeyi bırak
         SpawnManager.OnWaveChanged -= UpdateWaveText;
         SpawnManager.OnEnemyCountChanged -= UpdateEnemyCountText;
         SpawnManager.OnTimerChanged -= UpdateTimerText;
+        
+        SpawnManager.OnGameWon -= ShowWinScreen;
     }
 
-    // YENİ EKLENDİ: Fişekler patladığında ekrandaki yazıları değiştiren fonksiyonlar
-    private void UpdateWaveText(int wave)
+    // YENİ EKLENDİ: Kazanma Ekranını Göster
+    private void ShowWinScreen()
     {
-        if (waveText != null) waveText.text = "Wave : " + wave;
+        if (winPanel != null)
+        {
+            winPanel.SetActive(true);
+            Time.timeScale = 0f; // Oyunu dondur
+            Cursor.visible = true; // Fare imlecini görünür yap
+        }
     }
 
-    private void UpdateEnemyCountText(int count)
+    // YENİ EKLENDİ: Ana Menüye Dönüş
+    public void LoadMainMenu()
     {
-        if (enemyCountText != null) enemyCountText.text = " " + count;
+        Time.timeScale = 1f; // Zamanı düzelt
+        // Eğer Ana Menü sahnene 0 indexini verdiysen 0 kalabilir, 
+        // Veya sahne adını string olarak yazabilirsin: SceneManager.LoadScene("MainMenu");
+        SceneManager.LoadScene(0); 
     }
 
-    private void UpdateTimerText(float time)
-    {
-        if (timerText != null) timerText.text = " " + Mathf.CeilToInt(time).ToString();
-    }
-
-    // --- (Aşağıdaki kısımlar senin eski kodların, hiç dokunmadık) ---
+    private void UpdateWaveText(int wave) { if (waveText != null) waveText.text = "Wave : " + wave; }
+    private void UpdateEnemyCountText(int count) { if (enemyCountText != null) enemyCountText.text = " " + count; }
+    private void UpdateTimerText(float time) { if (timerText != null) timerText.text = " " + Mathf.CeilToInt(time).ToString(); }
 
     private void UpdateWeaponUI(int weaponIndex)
     {
@@ -73,10 +86,7 @@ public class UIManager : MonoBehaviour
         }
     }
 
-    private void StartGameOverSequence()
-    {
-        StartCoroutine(ShowPanelWithDelay());
-    }
+    private void StartGameOverSequence() { StartCoroutine(ShowPanelWithDelay()); }
 
     private IEnumerator ShowPanelWithDelay()
     {
@@ -84,11 +94,14 @@ public class UIManager : MonoBehaviour
         if (gameOverPanel != null)
         {
             gameOverPanel.SetActive(true); 
+            Time.timeScale = 0f; // Öldüğünde de oyunu dondurmak mantıklı olabilir
+            Cursor.visible = true;
         }
     }
 
     public void RestartGame()
     {
+        Time.timeScale = 1f; // Dondurulmuş zamanı çöz
         SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 }
