@@ -10,7 +10,8 @@ public class PlayerShooting : MonoBehaviour
     public static event Action<int> OnWeaponChanged; 
 
     [Header("Silah Envanteri")]
-    public WeaponData[] weapons; 
+    public WeaponData[] weapons;
+    public float damageMultiplier = 1f;
     private int currentWeaponIndex = 0;
     [Header("Geri Tepme Ayarları")]
     // ESKİ: public Rigidbody2D playerRb;
@@ -27,6 +28,8 @@ public class PlayerShooting : MonoBehaviour
     [Header("Ateş Ayarları")]
     public Transform firePoint;
     private float nextFireTime = 0f;
+
+    
 
     private Dictionary<GameObject, List<GameObject>> bulletPools = new Dictionary<GameObject, List<GameObject>>();
     
@@ -121,7 +124,7 @@ public class PlayerShooting : MonoBehaviour
                 bullet.transform.rotation = rotation;
                 bullet.SetActive(true);
 
-                bullet.GetComponent<Bullet>().Setup(weapon.damage, weapon.bulletLifeTime);
+                bullet.GetComponent<Bullet>().Setup(weapon.damage * damageMultiplier, weapon.bulletLifeTime);
 
                 Rigidbody2D rb = bullet.GetComponent<Rigidbody2D>();
                 rb.linearVelocity = Vector2.zero; 

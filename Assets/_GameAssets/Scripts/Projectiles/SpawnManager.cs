@@ -160,9 +160,22 @@ public class SpawnManager : MonoBehaviour
 
         if (isTimeUp || isWaveCleared)
         {
-            StartWave(currentWaveIndex + 1);
+            // --- YENİ EKLENEN UPGRADE (GÜÇLENDİRME) KONTROLÜ ---
+            // (currentWaveIndex + 1) kullanıyoruz çünkü kodda 1. dalga 0, 5. dalga 4 olarak geçiyor.
+            // % 5 == 0 demek: Eğer dalga 5, 10, 15, 20... ise demektir.
+            if ((currentWaveIndex + 1) % 5 == 0)
+            {
+                UpgradeManager upgradeMenu = FindAnyObjectByType<UpgradeManager>();
+                if (upgradeMenu != null)
+                {
+                    upgradeMenu.OpenUpgradeMenu(); // Oyunu dondur ve menüyü aç!
+                }
+            }
+            // ---------------------------------------------------
+
+            StartWave(currentWaveIndex + 1); // Sonraki dalgayı arka planda başlat
         }
-    }
+    } 
 
     void SpawnSingleEnemy()
     {

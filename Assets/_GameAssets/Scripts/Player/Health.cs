@@ -7,7 +7,7 @@ using System;
 public class Health : MonoBehaviour
 {
     public HealthBar healthBar;
-    [SerializeField] private float maxHealth = 100f;
+    public float maxHealth = 100f;
     private float currentHealth;
     
     // YENİ: Zombinin çifte hasar alıp animasyonu bozmasını engeller
@@ -116,6 +116,13 @@ public class Health : MonoBehaviour
         yield return new WaitForSeconds(delay);
         gameObject.SetActive(false); // Destroy YERİNE Havuz mantığı kullanıldı
     }
+
+    public void Heal(float amount)
+{
+    currentHealth += amount;
+    if (currentHealth > maxHealth) currentHealth = maxHealth;
+    if (healthBar != null) healthBar.SetHealth(currentHealth);
+}
 
     public void ResetHealth()
     {
