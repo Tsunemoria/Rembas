@@ -9,6 +9,9 @@ public class PlayerShooting : MonoBehaviour
     // YENİ EKLENDİ: Silah değiştiğinde gökyüzüne atılacak sinyal fişeği
     public static event Action<int> OnWeaponChanged; 
 
+    [Header("Bileşenler")]
+    public AudioSource audioSource; // YENİ: Karakterin üzerindeki hoparlör
+
     [Header("Silah Envanteri")]
     public WeaponData[] weapons;
     public float damageMultiplier = 1f;
@@ -92,6 +95,14 @@ public class PlayerShooting : MonoBehaviour
     {
         muzzleParticle.Play(); // Ateş edildiği an parçacıkları patlat!
     }
+
+    // --- YENİ EKLENEN SES KODU ---
+        if (audioSource != null && weapon.shootSound != null)
+        {
+            // PlayOneShot: Sesi üst üste bindirerek çalar (Makineli tüfekler için kusursuzdur)
+            audioSource.PlayOneShot(weapon.shootSound); 
+        }
+        // -----------------------------
     // --- YENİ EKLENEN GERİ TEPME (RECOIL) KODU ---
         if (playerMovement != null)
         {

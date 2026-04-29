@@ -21,5 +21,7 @@ public class WeaponData : ScriptableObject
     [Header("Silah Hissiyatı")]
     public float recoilForce = 15f; // Her silahın kendi özel geri tepme gücü
     public float screenShakeIntensity = 1f; // YENİ: Ekran titreme şiddeti
+    [Header("Ses Efektleri")]
+    public AudioClip shootSound; // YENİ: Bu silahın ateş etme sesi
 
 }
