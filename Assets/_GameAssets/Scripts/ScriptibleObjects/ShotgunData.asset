@@ -23,3 +23,4 @@ MonoBehaviour:
   weaponSprite: {fileID: 1772703093, guid: 0d5e657ee5a074e4baa53d5b248a01d2, type: 3}
   recoilForce: 6
   screenShakeIntensity: 0.15
+  shootSound: {fileID: 8300000, guid: 75ffeeaaefbbc46a68d1dd26293826f0, type: 3}

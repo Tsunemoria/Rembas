@@ -39,6 +39,12 @@ public class SpawnManager : MonoBehaviour
     public int maxActiveEnemies = 50; 
     public int poolSizePerEnemy = 20;
 
+    [Header("Harita Sınırları (Zombi Doğma Sınırı)")]
+    public float minX = -20f;
+    public float maxX = 20f;
+    public float minY = -15f;
+    public float maxY = 15f;
+
     private Dictionary<EnemyData, List<GameObject>> enemyPools;
     private Transform enemiesParentFolder; 
     public Transform player;
@@ -245,6 +251,9 @@ public class SpawnManager : MonoBehaviour
                 spawnPos.y += UnityEngine.Random.Range(-height / 2f, height / 2f);
                 break;
         }
+
+        spawnPos.x = Mathf.Clamp(spawnPos.x, minX, maxX);
+        spawnPos.y = Mathf.Clamp(spawnPos.y, minY, maxY);
 
         return spawnPos;
     }
