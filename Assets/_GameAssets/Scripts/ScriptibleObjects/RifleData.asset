@@ -14,9 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WeaponData
   weaponName: Rifle
   bulletPrefab: {fileID: 7012020514005963487, guid: f7c6a028027e0474f8aae6720e51c9df, type: 3}
-  fireRate: 0.3
+  fireRate: 0.25
   bulletForce: 20
-  damage: 200
+  damage: 20
   bulletLifeTime: 2
   pelletCount: 1
   spreadAngle: 10

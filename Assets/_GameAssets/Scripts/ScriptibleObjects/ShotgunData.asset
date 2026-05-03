@@ -16,7 +16,7 @@ MonoBehaviour:
   bulletPrefab: {fileID: 7012020514005963487, guid: f7c6a028027e0474f8aae6720e51c9df, type: 3}
   fireRate: 0.7
   bulletForce: 22
-  damage: 200
+  damage: 35
   bulletLifeTime: 0.32
   pelletCount: 5
   spreadAngle: 45
